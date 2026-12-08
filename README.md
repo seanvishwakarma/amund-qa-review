@@ -11,7 +11,7 @@ I built a small AI agent, connected it to Amund with the Python and TypeScript S
 | `BUG_REPORTS.md` / `Aditya_Vishwakarma_Amund_Bug_Reports.pdf` | 10 bugs: steps, expected vs actual, severity, trace IDs |
 | `audit/docs_audit.md` | Docs crawl (89 pages): broken links, anchors, content defects, headers |
 | `audit/lighthouse/` | Lighthouse reports (amundai.com, app) |
-| `video/Amund_QA_Review_Aditya_Vishwakarma.mp4` | ~80-second animated summary |
+| `video/Amund_QA_Review_Aditya_Vishwakarma.mp4` | ~80-second animated summary · [watch on YouTube](https://youtu.be/SWrJdHzX8RA) |
 
 ## Code
 | Path | What |
