@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Amund Test Report & SWOT - Aditya Vishwakarma</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;font-size:10pt;line-height:1.42;margin:26px 34px;color:#111}
+h1{font-size:17pt;margin:0}h2{font-size:12.5pt;margin:15px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
+.sub{color:#555;margin:2px 0 10px}table{border-collapse:collapse;width:100%;margin:6px 0}
+td,th{border:1px solid #bbb;padding:4px 7px;vertical-align:top;text-align:left}th{background:#f1f1f1}
+.swot td{width:50%}.swot h3{margin:0 0 4px;font-size:11pt}ul{margin:4px 0 4px 18px;padding:0}li{margin:2px 0}
+code{background:#f4f4f4;padding:0 3px;font-size:9pt}.hi{background:#eef7ee}.kpi{display:flex;gap:10px;margin:8px 0}
+.kpi div{flex:1;border:1px solid #ccc;border-radius:6px;padding:6px 8px;text-align:center}.kpi b{display:block;font-size:15pt}
+.pb{page-break-before:always}
+</style></head><body>
+<h1>Amund &ndash; Hands-on Test Report &amp; SWOT</h1>
+<div class="sub">Technical Product QA Internship (Morse) &middot; Aditya Vishwakarma &middot; seanvishwakarma@gmail.com &middot; +91 9619955692 &middot; 8 Dec 2026</div>
+
+<div class="kpi">
+<div><b>80+</b>traces sent (Python + TypeScript)</div>
+<div><b>10</b>bugs filed with repro steps</div>
+<div><b>0/12 &rarr; 10/12</b>my agent, v1 &rarr; v2</div>
+<div><b>89</b>docs pages crawled</div>
+</div>
+
+<h2>1. What I built and tested</h2>
+<p><b>qa-testcase-agent</b>: a small Python agent that turns a user story into 3&ndash;5 manual test cases (JSON). My code checks every answer (valid JSON, 3&ndash;5 cases, steps and an expected result), and only that check sets the Amund outcome, so success is never hard-coded. It runs on <b>OpenRouter</b> free models through Amund's OpenAI adapter. I also rebuilt it in <b>Node with the TypeScript SDK</b> to compare the two SDKs.</p>
+<p>Amund features used: <code>run()</code> with <code>agent_version</code>, <code>thread_id</code>, <code>user_id</code>, <code>record_keys</code>; <code>set_prompt</code>; guardrail <code>span</code>; <code>log</code>; <code>set_input/set_output</code>; outcomes; success definition; Traces, Spans, Evals, Context &amp; cost, Agents, Changes, Ask Amund, setup wizard, API-key rotation.</p>
+
+<h2>2. Using Amund to improve my own agent (v1 &rarr; v2)</h2>
+<table><tr><th></th><th>v1 (baseline)</th><th class="hi">v2</th></tr>
+<tr><td>Setup</td><td>1 model, 1 key, max_tokens 1500, no retry</td><td class="hi">key rotation + exponential backoff on 429, model fallback chain, max_tokens 6000, <code>finish_reason</code> check</td></tr>
+<tr><td>Result (12 runs each)</td><td><b>0 / 12</b> &mdash; 7 empty answers, 1 invalid JSON, 4 rate-limited</td><td class="hi"><b>10 / 12</b> &mdash; 2 rate-limited after retries</td></tr>
+<tr><td>How Amund helped</td><td colspan="2">Span output + token counts showed answers were empty or cut off while output tokens equalled max_tokens, and <code>reasoning_tokens</code> showed the reasoning had used up the budget. The 429 summary pointed me to backoff. Amund didn't name the truncation itself (BUG-03); I found it by reading the spans.</td></tr></table>
+
+<h2>3. Test coverage</h2>
+<table><tr><th>Type</th><th>What I did</th><th>Result</th></tr>
+<tr><td>Functional / SDK</td><td>Python + TS SDKs, outcomes, versions, threads, record keys, spans, logs, set_input/output</td><td>Works; 1 data-loss bug (BUG-01)</td></tr>
+<tr><td>Integration</td><td>OpenRouter via OpenAI adapter, 5 free models, 25 API keys</td><td>Python priced correctly; TS "unpriced" (BUG-05)</td></tr>
+<tr><td>Negative / error</td><td>429 rate limits, empty answers, max_tokens truncation, invalid JSON</td><td>429 well explained; truncation missed (BUG-03)</td></tr>
+<tr><td>Privacy / redaction</td><td>15 fake PII formats, SDK offline + server end-to-end, bisected a dropped payload</td><td>Indian IDs unmasked (BUG-02); JSON corruption (BUG-01)</td></tr>
+<tr><td>AI features</td><td>Eval judge vs real outcome; Ask Amund vs ground truth</td><td>Judge passed bad output (BUG-04); Ask Amund inaccurate (BUG-07)</td></tr>
+<tr><td>Docs</td><td>Crawled 89 pages + 20 external links, checked anchors, snippets, versions</td><td>2 broken links, 2 anchors, contradictions (BUG-09)</td></tr>
+<tr><td>Web / a11y / perf</td><td>Lighthouse on amundai.com (mobile) and app (desktop), security headers, robots.txt</td><td>A11y 100/100; CSP blocks analytics (BUG-08); minor (BUG-10)</td></tr>
+<tr><td>Not done (on purpose)</td><td colspan="2">Load testing and attack-style security testing on a live service I don't own. I'm happy to do these in a staging environment with permission.</td></tr></table>
+
+<h2>4. Top findings (full steps in BUG_REPORTS)</h2>
+<table><tr><th>ID</th><th>Finding</th><th>Sev.</th></tr>
+<tr><td>BUG-01</td><td>A <code>password=...</code> value inside a dict makes the <b>whole</b> input/output disappear. Root cause: the <code>secret_assignment</code> regex (<code>\S+</code>) eats the closing <code>"}}</code> and breaks the JSON. Reproduced with the SDK's own <code>redact_string</code>.</td><td>High</td></tr>
+<tr><td>BUG-02</td><td>Aadhaar, PAN, UPI ID and passport numbers are stored unmasked (SDK and server). A bank account number is masked but labelled <code>credit_card</code>.</td><td>High</td></tr>
+<tr><td>BUG-03/04</td><td>A max_tokens cut-off isn't flagged (the summary blames "agent logic"), and the eval judge scores that broken output Helpfulness <b>Pass</b>.</td><td>Med</td></tr>
+<tr><td>BUG-05</td><td>The same OpenRouter call is "$0 provider-billed" in Python but "unpriced" in TypeScript.</td><td>Med</td></tr>
+<tr><td>BUG-06/07</td><td>Says "OpenAI returned 429" for OpenRouter calls. Ask Amund said there was "no evidence of a problem with your test cases", missing the 6 cut-off runs.</td><td>Med</td></tr></table>
+
+<h2 class="pb">5. SWOT</h2>
+<table class="swot">
+<tr><td><h3>Strengths</h3><ul>
+<li><b>Fast setup.</b> Install, <code>init()</code>, <code>wrap()</code>, <code>with run()</code>; the first trace showed up in minutes. Python and TS SDKs share the same API shape.</li>
+<li><b>Rich, accurate traces:</b> exact OpenRouter model ID, provider, input/output, tokens, <b>reasoning tokens</b>, provider-billed cost (Python).</li>
+<li><b>Honest numbers:</b> coverage is shown everywhere, verdicts are withheld with too little data, and unlabeled runs are never counted as failures.</li>
+<li><b>Good external-error handling:</b> 429s are explained as provider errors with a concrete fix (backoff).</li>
+<li><b>Privacy-first design:</b> redaction runs in the SDK before data leaves the machine, with mandatory patterns and fail-closed depth limits. It masked US/Indian phones, email, cards, SSN and API keys.</li>
+<li>Strong accessibility (Lighthouse 100) and a clear security posture on amundai.com (HSTS preload, CSP, X-Frame-Options).</li>
+</ul></td>
+<td><h3>Weaknesses</h3><ul>
+<li><b>Diagnosis misses common LLM failures:</b> max_tokens truncation and reasoning using the whole budget, even though the SDK already captures <code>finish_reason</code> and <code>reasoning_tokens</code>.</li>
+<li><b>AI layers can disagree with the truth:</b> the judge passed a broken output, and Ask Amund gave approximate and partly wrong answers.</li>
+<li><b>Redaction edge cases:</b> JSON corruption drops data silently, and there's no India-specific coverage.</li>
+<li><b>SDK parity gap:</b> the TS SDK doesn't price OpenRouter.</li>
+<li>Provider naming follows the client library ("OpenAI") instead of the detected provider.</li>
+<li>Docs drift: broken links/anchors, a 7-day vs 30-day contradiction, version mismatch, Linux-only commands.</li>
+</ul></td></tr>
+<tr><td><h3>Opportunities</h3><ul>
+<li>A <b>"hit token limit / reasoning ate the budget"</b> check: a quick, visible win now that reasoning models are common.</li>
+<li><b>Judge-vs-outcome disagreement</b> as a first-class signal. This fits Amund's "honest numbers" brand well.</li>
+<li><b>India data pack</b> for redaction (Aadhaar with Verhoeff, PAN, UPI, IFSC), relevant to DPDP Act 2023 and the Indian startup market.</li>
+<li>A <b>version comparison</b> view (v1 vs v2 success, cost, latency). I had to do this comparison myself.</li>
+<li>An OpenRouter <code>base_url</code> snippet in the Quickstart. The gateways page covers the proxy setup, but the simplest path isn't shown.</li>
+<li>Show rate-limit failures as their own group, so they don't hide quality problems.</li>
+</ul></td>
+<td><h3>Threats</h3><ul>
+<li><b>Crowded market:</b> LangSmith, Langfuse (open source), Helicone, Arize Phoenix, Datadog LLM Observability.</li>
+<li><b>Trust is the product:</b> a "Pass" on a broken output, or a silently dropped payload, can undo the "honest verdict" promise quickly.</li>
+<li>Verdicts need 20+ labelled runs over 4+ days, so small teams may leave before they see the weekly brief.</li>
+<li>Privacy regulation (DPDP, GDPR): missed local ID formats are a compliance risk for customers.</li>
+<li>Fast-changing model APIs (reasoning tokens, new finish reasons, gateways) keep adapters under constant pressure.</li>
+</ul></td></tr></table>
+
+<h2>6. Summary</h2>
+<p>Amund is quick to adopt, its data is accurate, and its "honest numbers" approach really shows in the product. It helped me take my own agent from <b>0/12 to 10/12</b> passing runs. The gaps I found are mostly about <b>diagnosis and trust</b> (truncation, judge disagreement, Ask Amund accuracy) and <b>privacy edge cases</b> (JSON redaction, Indian IDs). All are fixable, and several would make good differentiators. All code, repro scripts, logs and trace IDs are in the attached repo, and I'd be glad to walk the team through any of them.</p>
+<p style="color:#555;font-size:9pt">Workspace: ADITYA VISHWAKARMA's Org / Default Workspace &middot; agents: qa-testcase-agent, qa-testcase-agent-ts, redaction-probe, input-probe, nested-probe, bisect-probe &middot; all personal data used in tests is fake.</p>
+</body></html>

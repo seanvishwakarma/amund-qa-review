@@ -1,0 +1,9 @@
+.env
+**/.env
+.venv/
+__pycache__/
+ts/node_modules/
+video/frames/
+video/check_*.png
+check_keys.py
+

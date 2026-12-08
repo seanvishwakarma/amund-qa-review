@@ -1,0 +1,7 @@
+run 0: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Provider returned error (2.4s)
+run 1: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (2.0s)
+run 2: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Provider returned error (2.6s)
+run 3: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (2.1s)
+run 4: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Provider returned error (2.2s)
+run 5: google/gemma-4-31b-it:free -> api_error: Error code: 429 - Provider returned error (1.8s)
+0/6 passed

@@ -1,0 +1,16 @@
+US phone                    | MASKED     | Call me at [REDACTED:phone]
+E.164 phone (India)         | MASKED     | WhatsApp [REDACTED:phone]
+India mobile, no +91        | MASKED     | Mobile [REDACTED:phone]
+Email                       | MASKED     | Mail [REDACTED:email]
+Visa test card              | MASKED     | Card [REDACTED:credit_card]
+US SSN                      | MASKED     | SSN [REDACTED:ssn]
+Aadhaar (12 digits, spaced) | NOT MASKED | Aadhaar 2345 6789 0123
+Aadhaar (12 digits, plain)  | NOT MASKED | Aadhaar 234567890123
+PAN card                    | NOT MASKED | PAN ABCPV1234K
+UPI ID                      | NOT MASKED | Pay to priya.sharma@oksbi
+IFSC + bank account         | MASKED     | IFSC HDFC0001234 A/c [REDACTED:credit_card]
+Indian passport             | NOT MASKED | Passport K1234567
+Date of birth               | NOT MASKED | DOB 14/02/2001
+Password assignment         | MASKED     | [REDACTED:secret]
+OpenRouter key              | MASKED     | key [REDACTED:api_key]
+sent trace 'redaction-probe'

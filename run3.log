@@ -1,0 +1,14 @@
+run 0: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (19.2s)
+run 1: nvidia/nemotron-3.5-lightning:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (2.0s)
+run 2: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (24.8s)
+run 3: nvidia/nemotron-3.5-lightning:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (2.0s)
+run 4: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (22.2s)
+run 5: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (22.9s)
+4/6 passed
+run 0: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Provider returned error (2.4s)
+run 1: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (1.8s)
+run 2: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Provider returned error (2.0s)
+run 3: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: h (1.9s)
+run 4: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Provider returned error (2.7s)
+run 5: google/gemma-4-26b-a4b-it:free -> api_error: Error code: 429 - Provider returned error (2.1s)
+0/6 passed

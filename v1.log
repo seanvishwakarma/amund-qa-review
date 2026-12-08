@@ -1,0 +1,13 @@
+v1 run 0: nvidia/nemotron-3.5-lightning:free -> empty_answer (21.3s)
+v1 run 1: nvidia/nemotron-3.5-lightning:free -> invalid_json (13.9s)
+v1 run 2: nvidia/nemotron-3.5-lightning:free -> empty_answer (17.5s)
+v1 run 3: nvidia/nemotron-3.5-lightning:free -> empty_answer (12.9s)
+v1 run 4: nvidia/nemotron-3.5-lightning:free -> empty_answer (13.2s)
+v1 run 5: nvidia/nemotron-3.5-lightning:free -> api_error (2.9s)
+v1 run 6: nvidia/nemotron-3.5-lightning:free -> api_error (2.6s)
+v1 run 7: nvidia/nemotron-3.5-lightning:free -> empty_answer (12.0s)
+v1 run 8: nvidia/nemotron-3.5-lightning:free -> empty_answer (12.6s)
+v1 run 9: nvidia/nemotron-3.5-lightning:free -> api_error (2.4s)
+v1 run 10: nvidia/nemotron-3.5-lightning:free -> api_error (2.7s)
+v1 run 11: nvidia/nemotron-3.5-lightning:free -> empty_answer (13.3s)
+v1: 0/12 passed

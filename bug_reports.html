@@ -1,0 +1,190 @@
+<meta charset=utf-8><style>body{font-family:Segoe UI,Arial;font-size:9.5pt;line-height:1.4;margin:24px 32px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:3px 6px;text-align:left}th{background:#f1f1f1}code,pre{background:#f4f4f4;font-size:8.5pt}pre{padding:6px;white-space:pre-wrap}h2{font-size:12pt;border-bottom:1px solid #ccc;margin-top:16px}h1{font-size:16pt}</style><h1>Amund – Bug Reports</h1>
+<p><strong>Tester:</strong> Aditya Vishwakarma · <strong>Date:</strong> 8 Dec 2026
+<strong>Environment:</strong> Windows 11, Python 3.12.10 + <code>amund</code> 0.10.0, Node 24.18 + <code>@amundai/sdk</code> 0.10.0, <code>openai</code> (Py) 1.x / (JS) 7.71, OpenRouter free models, Chrome (latest), workspace "ADITYA VISHWAKARMA's Org / Default Workspace"
+<strong>Scope:</strong> safe testing only, on my own account (no load or attack testing). All personal data used is fake test data.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Area</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BUG-01</td>
+<td><code>password=...</code> in a dict payload silently drops the <strong>whole</strong> input and output</td>
+<td>SDK redaction</td>
+<td>High</td>
+</tr>
+<tr>
+<td>BUG-02</td>
+<td>Indian personal data (Aadhaar, PAN, UPI ID, passport) is stored unmasked</td>
+<td>Redaction (SDK + server)</td>
+<td>High</td>
+</tr>
+<tr>
+<td>BUG-03</td>
+<td>Output cut off by <code>max_tokens</code> is not detected; summary blames "agent logic"</td>
+<td>Run summary / diagnosis</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>BUG-04</td>
+<td>Eval judge passes a truncated, invalid output (Helpfulness 0.70 Pass)</td>
+<td>Evals</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>BUG-05</td>
+<td>TypeScript SDK leaves OpenRouter calls "unpriced"; Python prices them</td>
+<td>SDK parity / cost</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>BUG-06</td>
+<td>Wrong provider named: "OpenAI returned 429" for OpenRouter calls</td>
+<td>Run summary, Ask Amund, Findings</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>BUG-07</td>
+<td>Ask Amund misses the truncation failures and gives approximate counts</td>
+<td>Ask Amund (AI)</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>BUG-08</td>
+<td>Site CSP blocks the Cloudflare Insights script on amundai.com</td>
+<td>Marketing site</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>BUG-09</td>
+<td>Docs: 2 broken links, 2 broken anchors, contradictory verdict window, broken install note</td>
+<td>Docs</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>BUG-10</td>
+<td>Small UI/UX issues (a11y label, robots.txt, duplicate findings, token counts)</td>
+<td>Web app</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>BUG-01 – A <code>password=...</code> value inside a dict payload silently drops the whole input and output</h2>
+<p><strong>Severity:</strong> High (silent data loss, hard to debug). <strong>Repro script:</strong> <code>tests/bisect_probe.py</code>, <code>tests/set_input_probe.py</code></p>
+<p><strong>Steps</strong>
+1. <code>amund.init()</code> with the default redaction settings.
+2. In a run, call <code>r.set_input({"sample": {"k": "password=hunter2"}})</code> and <code>r.set_output(...)</code> with the same dict.
+3. Open the trace and go to Spans.</p>
+<p><strong>Expected:</strong> only the secret is masked, e.g. <code>{"sample": {"k": "[REDACTED:secret]"}}</code>.
+<strong>Actual:</strong> the dashboard shows <strong>"No input recorded"</strong> and <strong>"No output recorded"</strong>. All other data in the payload is lost too. When the same text is sent as a <em>string</em>, it is masked correctly (<code>[REDACTED:secret]</code>).</p>
+<p><strong>Root cause (reproduced locally with the SDK's own <code>redact_string</code>):</strong></p>
+<pre><code>in : {&quot;sample&quot;: {&quot;Password assignment&quot;: &quot;password=hunter2&quot;}}
+out: {&quot;sample&quot;: {&quot;Password assignment&quot;: &quot;[REDACTED:secret]
+-&gt; json.loads: Unterminated string
+</code></pre>
+<p>The <code>secret_assignment</code> pattern ends in <code>\S+</code>, so on serialized JSON it also eats the closing <code>"}}</code>. The payload is no longer valid JSON and is dropped.
+<strong>Suggested fix:</strong> redact <em>values</em> while walking the object (not the serialized string), or stop the match at <code>"</code>, <code>,</code>, <code>}</code>, <code>]</code>. Add a parity-corpus case for JSON-embedded secrets.
+<strong>Evidence:</strong> bisect traces <code>bisect-probe</code> v00–v14. Only v13 (password) is empty; the other 14 render.</p>
+<h2>BUG-02 – Indian personal data is stored unmasked</h2>
+<p><strong>Severity:</strong> High for Indian customers (DPDP Act 2023). <strong>Repro:</strong> <code>tests/redaction_probe.py</code>, trace <code>input-probe</code> A-str.</p>
+<table>
+<thead>
+<tr>
+<th>Sample (fake)</th>
+<th>SDK result</th>
+<th>Stored on server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aadhaar <code>2345 6789 0123</code> / <code>234567890123</code></td>
+<td>NOT masked</td>
+<td>NOT masked</td>
+</tr>
+<tr>
+<td>PAN <code>ABCPV1234K</code></td>
+<td>NOT masked</td>
+<td>NOT masked</td>
+</tr>
+<tr>
+<td>UPI ID <code>priya.sharma@oksbi</code></td>
+<td>NOT masked</td>
+<td>NOT masked</td>
+</tr>
+<tr>
+<td>Passport <code>K1234567</code>, DOB <code>14/02/2001</code></td>
+<td>NOT masked</td>
+<td>NOT masked</td>
+</tr>
+<tr>
+<td>Bank a/c <code>50100123456789</code></td>
+<td>masked, but labelled <strong><code>credit_card</code></strong></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Indian mobile <code>+91 98765 43210</code> / <code>9876543210</code></td>
+<td>masked ✔</td>
+<td>masked ✔</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Expected:</strong> default patterns, or an opt-in "India" pack, cover Aadhaar (12 digits, Verhoeff checksum), PAN (<code>[A-Z]{5}\d{4}[A-Z]</code>) and UPI (<code>[\w.-]+@[a-z]{2,}</code> without a TLD).
+<strong>Workaround today:</strong> <code>redaction_extra_patterns</code> (max 10). This should be documented on the redaction page as an India example.</p>
+<h2>BUG-03 – Truncation by <code>max_tokens</code> is not detected</h2>
+<p><strong>Severity:</strong> Medium. <strong>Trace:</strong> <code>7cc82c63</code> (nemotron-3.5-super-vl).
+<strong>Steps:</strong> call a reasoning model with <code>max_tokens=1500</code>. The output stops mid-JSON.
+<strong>Actual:</strong> output tokens = <strong>1,500 / 1,500</strong> (1,074 of them reasoning), and the answer is cut mid-sentence. The run summary says <em>"No provider or dependency error was recorded, so the cause may be in the agent's own logic."</em>
+<strong>Expected:</strong> a "hit token limit (finish_reason=length)" signal. The adapter already reads <code>finish_reason</code> (<code>adapters/openai.py</code> L1188–1200) and <code>reasoning_tokens</code>, so the data is there.
+<strong>Impact:</strong> in v1 of my agent, <strong>7 of 12 runs returned an empty answer</strong> (and 1 more was cut-off JSON) because reasoning used the whole budget. Amund showed these as generic failures.</p>
+<h2>BUG-04 – Eval judge passes a truncated, invalid output</h2>
+<p><strong>Severity:</strong> Medium (hurts trust in verdicts). <strong>Trace:</strong> <code>7cc82c63</code> → Evals tab.
+<strong>Actual:</strong> on the cut-off, unparseable answer (outcome = failed), the gpt-4o-mini judge gave <strong>Helpfulness 0.70 Pass</strong> and <strong>Hallucination 0.70 Pass</strong>. Only Coherence warned (0.40). The trace list shows "4 pass · 1 warn" next to "FAILED".
+<strong>Expected:</strong> the judge sees <code>finish_reason=length</code> and the outcome, or the UI flags "judge passed / outcome failed" as a disagreement.</p>
+<h2>BUG-05 – TS SDK: OpenRouter calls are "unpriced" (Python prices them)</h2>
+<p><strong>Severity:</strong> Medium (cost numbers differ by SDK). <strong>Traces:</strong> Python <code>225cb5f5</code> vs TS <code>fb174b91</code>.
+| | Python 0.10.0 | TypeScript 0.10.0 |
+|---|---|---|
+| Model / provider | nemotron-3.5-lightning:free / openrouter | same |
+| <code>cost</code> attribute | <code>{"source":"openrouter","provider_reported_usd":0}</code> | <strong>missing</strong> |
+| Cost shown | <strong>$0 provider-billed</strong>, coverage 100% | <strong>"unpriced"</strong>, agent spend "At least —" |</p>
+<p><strong>Expected:</strong> the TS adapter reads OpenRouter's <code>usage.cost</code> the same way the Python adapter does.</p>
+<h2>BUG-06 – Wrong provider name in summaries</h2>
+<p><strong>Severity:</strong> Low. <strong>Trace:</strong> <code>c3b373c3</code>.
+The span metadata correctly says <code>provider: openrouter</code>, <code>server.address: openrouter.ai</code>. But the run summary says <strong>"OpenAI returned 429 (rate limit)"</strong>, Ask Amund says "rate-limiting errors from the OpenAI API", and the findings are titled "Runs labeled failed at OpenAI chat completions call".
+<strong>Expected:</strong> use the detected provider (OpenRouter) and keep the SDK client name separate.</p>
+<h2>BUG-07 – Ask Amund misses the truncation failures and gives approximate counts</h2>
+<p><strong>Severity:</strong> Medium (AI feature accuracy).
+<strong>Question asked:</strong> "Why are qa-testcase-agent runs failing? Give the main causes with counts, and tell me which runs were truncated by the max_tokens limit."
+<strong>Actual:</strong> it said the failures were all rate limits, <em>"There isn't evidence here of a problem with your test cases themselves"</em>, with counts like <em>"at least 8–12 traces"</em>. It confused its own result-list truncation ("only 20 shown") with the max_tokens question.
+<strong>Ground truth:</strong> the first 30 runs alone, all labeled before I asked, already had 6 <code>invalid_json</code> (cut-off) failures next to 19 <code>api_error</code>. By the end of testing: 25 api_error, 7 invalid_json, 7 empty_answer.
+<strong>Expected:</strong> exact counts grouped by outcome label (the data is labeled 100%), and a mention of the non-429 failures.</p>
+<h2>BUG-08 – CSP blocks Cloudflare Insights on amundai.com</h2>
+<p><strong>Severity:</strong> Low (analytics silently lost). Console error on https://amundai.com/:
+<code>Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/...' violates ... "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com"</code>
+<strong>Fix:</strong> add <code>https://static.cloudflareinsights.com</code> to <code>script-src</code> (and <code>cloudflareinsights.com</code> to <code>connect-src</code>), or turn off Web Analytics injection. Lighthouse Best Practices: 92 because of this.</p>
+<h2>BUG-09 – Documentation defects (full list: <code>audit/docs_audit.md</code>)</h2>
+<ul>
+<li><strong>Broken links (404):</strong> <code>/product/findings</code> → <code>/product/findings/efficiency</code> and <code>/product/findings/context</code> ("Context &amp; Memory", 2×). <code>/product/efficiency</code> and <code>/product/context</code> exist.</li>
+<li><strong>Broken anchors:</strong> 3 pages link to <code>/start/quickstart#instrument-one-agent</code> (the real id is <code>1-instrument</code>). The glossary links to <code>/product/cost#overview</code> (no such id).</li>
+<li><strong>Contradiction:</strong> the Quickstart cards say <em>"20 labeled runs per agent in 7 days, 4 days"</em>, but the Quickstart body, <code>/product/agents/detail</code> and <code>/product/dashboard</code> say <strong>30 days</strong>.</li>
+<li><strong>Rendering bug:</strong> <code>/sdk/installation</code> shows <em>"requires-python =3.11 . Check with python3 —version"</em>. The <code>&gt;</code> and <code>--</code> were eaten by Markdown, so the command can't be copied.</li>
+<li><strong>Windows:</strong> the Quickstart uses <code>source .venv/bin/activate</code> / <code>export ANTHROPIC_API_KEY</code> with no PowerShell version (it does give one for <code>AMUND_API_KEY</code>).</li>
+<li><strong>Version drift:</strong> the gateways page says upgrade to 0.9.1, but installation requires 0.10.0.</li>
+<li><strong>Headers:</strong> docs.amundai.com is missing CSP, X-Frame-Options/frame-ancestors and Permissions-Policy (amundai.com has them).</li>
+</ul>
+<h2>BUG-10 – Minor UI/UX</h2>
+<ol>
+<li><strong>Accessibility (Lighthouse):</strong> carousel button <code>aria-label="Previous step"</code> but its visible text is "PREV" (label-content-name-mismatch, WCAG 2.5.3).</li>
+<li><code>https://app.amundai.com/robots.txt</code> returns the app's HTML with status 200 (soft 404). Lighthouse says "robots.txt is not valid".</li>
+<li>The agent's Changes tab lists <strong>"openai.RateLimitError" twice</strong> as separate open findings.</li>
+<li>The Context X-ray shows <strong>80</strong> input tokens while the same LLM span reports <strong>102</strong>.</li>
+<li>Switching <code>agent_version</code> v1→v2 and <code>set_prompt</code> version 1→2 was not listed under "Unexplained changes", even though the page says it "lists a change here when the version or setup of this agent changes". (Auto-track was off; this may be expected, but the wording suggests otherwise.)</li>
+<li>"12 errored runs" on the agent page, while 25 runs reported outcome <code>api_error</code> (429). Possibly a different definition (errored span vs outcome); worth a tooltip.</li>
+<li>After Google login, the <strong>Demo workspace</strong> opens first, so it's easy to mistake sample data for your own.</li>
+</ol>

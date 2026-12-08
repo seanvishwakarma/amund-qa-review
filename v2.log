@@ -1,0 +1,13 @@
+v2 run 0: nvidia/nemotron-3.5-super-vl:free -> valid_test_cases (22.9s)
+v2 run 1: google/gemma-4-26b-a4b-it:free -> api_error (47.7s)
+v2 run 2: google/gemma-4-26b-a4b-it:free -> api_error (45.4s)
+v2 run 3: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (25.0s)
+v2 run 4: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (22.4s)
+v2 run 5: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (33.3s)
+v2 run 6: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (24.8s)
+v2 run 7: google/gemma-4-26b-a4b-it:free -> valid_test_cases (28.5s)
+v2 run 8: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (22.2s)
+v2 run 9: nvidia/nemotron-3.5-super-vl:free -> valid_test_cases (74.2s)
+v2 run 10: nvidia/nemotron-3.5-lightning:free -> valid_test_cases (19.8s)
+v2 run 11: nvidia/nemotron-3.5-super-vl:free -> valid_test_cases (15.2s)
+v2: 10/12 passed

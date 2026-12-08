@@ -1,0 +1,28 @@
+== https://amundai.com/ status 200 final https://amundai.com/
+  strict-transport-security: max-age=31536000; includeSubDomains; preload
+  content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www
+  x-frame-options: DENY
+  x-content-type-options: nosniff
+  referrer-policy: strict-origin-when-cross-origin
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  title: Amund ΓÇö AI agent observability and evals
+  meta description: Amund ranks labeled production outcomes, cost per confirmed outcome, and success trends, with sampled quality signals kept separate. Performance brief first; traces on demand.
+  imgs: 8 missing alt: []
+  imgs empty alt: 0
+  http:// -> 301 https://amundai.com/
+  /robots.txt: 200 text/plain :: 'User-Agent: *\nAllow: /\n\nUser-Agent: GPTBot\nAllow: /\n\nUser-Agent: ChatGPT-User\nAllow: /\n\nUser-Agent: OAI-SearchBot\nAllow: /\n\nUser-Agent: ClaudeBot\nAllow: /\n\nUser-Agent: anthropic-ai\nAllow: /\n\nUser-Agent: Claude-Web\nAllow: /\n\nUser-Agent: PerplexityBot\nAllow: /\n\nUser-Agent: Perplexity-User\nAllow: /\n\nUs'
+  /sitemap.xml: 200 application/xml :: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url>\n<loc>https://amundai.com/</loc>\n<lastmod>2026-12-07T05:15:52.726Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>1</priority>\n</url>\n<url>\n<loc>https://amundai.com/sample-brief</loc>\n<lastm'
+== https://docs.amundai.com/ status 200 final https://docs.amundai.com/
+  strict-transport-security: MISSING
+  content-security-policy: MISSING
+  x-frame-options: MISSING
+  x-content-type-options: nosniff
+  referrer-policy: strict-origin-when-cross-origin
+  permissions-policy: MISSING
+  title: Introduction ΓÇö Amund Docs
+  meta description: Amund docs ΓÇö understand your agentsΓÇÖ outcomes, cost, and sampled quality.
+  imgs: 0 missing alt: []
+  imgs empty alt: 0
+  http:// -> 301 https://docs.amundai.com/
+  /robots.txt: 200 text/plain; charset=utf-8 :: 'User-Agent: *\nAllow: /\n\nSitemap: https://docs.amundai.com/sitemap.xml\n'
+  /sitemap.xml: 200 application/xml :: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url>\n<loc>https://docs.amundai.com</loc>\n</url>\n<url>\n<loc>https://docs.amundai.com/integrations/gateways</loc>\n</url>\n<url>\n<loc>https://docs.amundai.com/integrations/github</loc>\n</url>\n<url>\n<loc>'

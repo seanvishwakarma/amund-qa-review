@@ -1,0 +1,7 @@
+amund: Amund SDK initialized ΓÇö sending to https://api.amundai.com/api/v1/traces/batch (sdk version 0.10.0)
+ts run 0 (max_tokens=6000) -> api_error: 429 Rate limit exceeded: user-per-day. Daily account limit reached: 1 requests a (3.2s)
+ts run 1 (max_tokens=6000) -> valid_test_cases (14.8s)
+ts run 2 (max_tokens=6000) -> valid_test_cases (41.3s)
+amund: Amund SDK initialized ΓÇö sending to https://api.amundai.com/api/v1/traces/batch (sdk version 0.10.0)
+ts run 0 (max_tokens=400) -> api_error: 429 Rate limit exceeded: user-per-day. Daily account limit reached: 1 requests a (3.3s)
+ts run 1 (max_tokens=400) -> truncated_max_tokens (5.6s)
